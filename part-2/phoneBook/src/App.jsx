@@ -3,13 +3,14 @@ import Filter from './components/Filter';
 import PersonForm from './components/PersonForm';
 import Person from './components/Person';
 import personsService from './services/personsService';
-
+import Notification from './components/Notification';
 
 const App = () => {
   const [persons, setPersons] = useState([]); 
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [filterValue, setFilterValue] = useState('');
+  const [message, setMessage] = useState([]);
 
 
 useEffect(
@@ -19,7 +20,6 @@ useEffect(
         .then(
           personsValue => {
             setPersons(personsValue);
-            console.log('inside useEffect', personsValue)
           }
         )
   }
@@ -34,7 +34,7 @@ useEffect(
     const alreadyExist = persons.find( person => newPerson.name === person.name);
     if(alreadyExist){
       if(window.confirm(`${newPerson.name} already exist, want to update the number?`)){
-        updatePerson(newPerson.id, newPerson);
+        updatePerson(alreadyExist.id, newPerson);
       }
       return
     }
@@ -44,8 +44,10 @@ useEffect(
       .then(
         newPersonAdded => {
           setPersons(persons.concat(newPersonAdded));
+          setMessage(['sucess',`Added ${newPersonAdded.name}`]);
         }
       )
+    setTimeout(() => setMessage([]), 5000);
     setNewName('');
     setNewPhone('');
   }
@@ -69,13 +71,24 @@ useEffect(
       .then(
         newObject => {
           setPersons(persons.map(person => person.id === newObject.id ? newObject : person));
+          setMessage(['sucess',`Updated ${newObject.name}`]);
+          return newObject
         }
       )
+      .catch(error => {
+        console.log(error);
+        setMessage(['error',` ${newObject.name} is already deleted`]);
+        setPersons(persons.filter(person => person.id !== newObject.id));
+      })
+    setTimeout(() => setMessage([]), 5000);
+    setNewName('');
+    setNewPhone('');
   }
   
   const tableFiltered = persons.filter(person => person.name.toLowerCase().includes(filterValue.toLocaleLowerCase()))
   return (
     <div>
+      <Notification errorMessage={message}/>
       <h2>PhoneBook</h2>
      <Filter value={filterValue} handleChange={(e)=> setFilterValue(e.target.value)}/>
       <h2>add a new</h2>
