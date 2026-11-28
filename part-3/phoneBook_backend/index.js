@@ -1,6 +1,13 @@
 const express = require('express');
+const morgan = require('morgan');
 const app = express();
 
+app.use(express.json());
+morgan.token('body', (request, response) => {
+    return JSON.stringify(request.body);
+});
+
+app.use(morgan(':method :url :status :res[content-length] - :response-time ms body::body'));
 
 let persons = [
     { 
@@ -58,7 +65,6 @@ app.delete('/api/persons/:id', (request, response)=>{
     }
 })
 
-app.use(express.json());
 app.post('/api/persons', (request, response) => {
     const newId  = Math.random() * 10000;
     const body = request.body;
